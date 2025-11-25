@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Havarie-Notfallliste</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f5f5f5; padding:20px; }
+  h1 { font-size: 24px; margin-bottom: 20px; }
+  .person { display:flex; justify-content:space-between; align-items:center; padding:12px; margin-bottom:10px; background:white; border-radius:12px; cursor:pointer; transition:0.2s; }
+  .person:hover { background:#e6e6e6; }
+  .person.gruen { background:#c8f7c5 !important; }
+  .zeit { font-size:14px; color:#555; }
+@keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<h1>Havarie-Notfallliste</h1>
+<div id="liste"></div>
+
+<script>
+const personen = [
+  "Integrierte Leitstelle",
+  "WSP",
+  "Außenbezirk",
+  "Warte Main",
+  "Schifffahrtsbüro",
+  "Revierzentrale"
+];
+
+const liste = document.getElementById("liste");
+
+personen.forEach(name => {
+  const div = document.createElement("div");
+  div.className = "person";
+  div.dataset.clicked = "false";
+  div.innerHTML = `<span>${name}</span><span class='zeit'></span>`;
+
+  div.addEventListener("click", () => {
+    if (div.dataset.clicked === "false") {
+      const jetzt = new Date();
+      const zeitstempel = jetzt.toLocaleTimeString();
+      div.querySelector('.zeit').textContent = zeitstempel;
+      div.classList.add("gruen");
+      div.dataset.clicked = "true";
+    }
+  });
+
+  liste.appendChild(div);
+});
+
+// Meldebericht-Feld anzeigen
+function fertigMeldung() {
+  const feld = document.getElementById("meldebericht");
+  feld.style.display = "block";
+}
+</script>
+<div style="margin-top:30px;">
+  <button onclick="fertigMeldung()" style="padding:12px 20px; background:red; color:rgb(208, 255, 0); border:none; border-radius:10px; cursor:pointer; font-size:16px;">Fertig ✔️</button>
+</div>
+
+<div id="meldebericht" style="display:none; margin-top:20px; text-align:center;">
+  <div style="font-size:40px; color:red; animation: blink 1s infinite;">⚠️</div>
+  <div style="font-size:32px; font-weight:bold; color:red; margin-top:10px;">Meldebericht schreiben</div>
+</div>
+</div>
+
+<div style="margin-top:40px;">
+  <h2>Notizen</h2>
+  <div style="display:flex; gap:10px; margin-bottom:10px;">
+    <input id="noteInput" type="text" placeholder="Neue Notiz eingeben..." style="flex:1; padding:10px; border-radius:8px; border:1px solid #aaa;">
+    <button onclick="addNote()" style="padding:10px 20px; border:none; background:#007bff; color:white; border-radius:8px; cursor:pointer;">Hinzufügen</button>
+  </div>
+
+  <table id="noteTable" style="width:100%; border-collapse:collapse; background:white; border-radius:10px; overflow:hidden;">
+    <tr style="background:#ddd;">
+      <th style="padding:10px; text-align:left;">Notiz</th>
+      <th style="padding:10px; text-align:left; width:150px;">Zeitstempel</th>
+    </tr>
+  </table>
+</div>
+
+<script>
+function addNote() {
+  const input = document.getElementById('noteInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const table = document.getElementById('noteTable');
+  const row = document.createElement('tr');
+
+  const jetzt = new Date();
+  const zeit = jetzt.toLocaleTimeString();
+
+  row.innerHTML = `
+    <td style="padding:10px; border-bottom:1px solid #eee;">${text}</td>
+    <td style="padding:10px; border-bottom:1px solid #eee;">${zeit}</td>
+  `;
+
+  table.appendChild(row);
+  input.value = "";
+}
+</script>
+
+</body>
+</html>
